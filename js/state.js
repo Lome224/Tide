@@ -7,26 +7,32 @@ const KEY = 'tideState11';
 export const state = structuredClone(DEFAULTS);
 // a first visit on a phone: plain stereo (which runs the light engine) and no shimmer or flyer
 if (PHONE) { state.bin = 0; state.on[5] = state.on[6] = 0; }
+// one of the five sounds, as the starting state (no engine is running yet)
+const usePreset = i => {
+  const p = PRESETS[i];
+  if (!p) return;
+  Object.assign(state, { preset: i, colA: p.pair[0], colB: p.pair[1], room: p.room,
+    on: p.on.map((x, v) => PHONE && v >= 5 ? 0 : x),
+    act: VOICES.map(() => p.act),
+    waits: WAIT0.map(row => row.map(x => x >= 0.95 ? x : Math.min(0.9, x + p.slower))) });
+};
+const named = name => PRESETS.findIndex(p => p.name.toLowerCase() === String(name).toLowerCase());
+
 // Settings are kept between visits on Tide's own page. Inside another site (data-tide-embed)
-// every visit begins with the TIDE sound; only the volume and the binaural switch are kept.
+// every visit begins with BARE, which is thin enough to live under a page; only the volume
+// and the binaural switch are kept.
+const EMBEDDED = document.documentElement.hasAttribute('data-tide-embed');
+if (EMBEDDED) usePreset(named('BARE'));
 try {
   const kept = JSON.parse(localStorage.getItem(KEY) || '{}');
-  if (document.documentElement.hasAttribute('data-tide-embed')) { if ('vol' in kept) state.vol = kept.vol; if ('bin' in kept) state.bin = kept.bin; }
+  if (EMBEDDED) { if ('vol' in kept) state.vol = kept.vol; if ('bin' in kept) state.bin = kept.bin; }
   else Object.assign(state, kept);
 } catch (e) {}
-// A page may name a sound in its address: ?preset=bare on Tide's page or on a site showing it.
-// Nothing is kept, so a visit without it opens as before. Useful for a recording, or a link
-// that should open on one sound.
+// A page may name a sound in its address: ?preset=water on Tide's page or on a site showing it.
+// Nothing is kept, so a visit without it opens as before.
 try {
   const want = new URLSearchParams(location.search).get('preset');
-  const i = want ? PRESETS.findIndex(p => p.name.toLowerCase() === want.toLowerCase()) : -1;
-  if (i >= 0) {
-    const p = PRESETS[i];
-    Object.assign(state, { preset: i, colA: p.pair[0], colB: p.pair[1], room: p.room,
-      on: p.on.map((x, v) => PHONE && v >= 5 ? 0 : x),
-      act: VOICES.map(() => p.act),
-      waits: WAIT0.map(row => row.map(x => x >= 0.95 ? x : Math.min(0.9, x + p.slower))) });
-  }
+  if (want) usePreset(named(want));
 } catch (e) {}
 
 export function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
