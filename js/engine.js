@@ -45,9 +45,24 @@ loaded.catch(() => {});
 let cs = null;
 export const isRunning = () => cs !== null;
 
+// The HRTF data exists for three sample rates only (44.1, 48 and 96 kHz), and the pieces are
+// written at 48 kHz. A device running at any other rate (a Bluetooth headset can put the
+// browser at 16 or 24 kHz) would leave the binaural opcodes without data, so the output is
+// asked for at 48 kHz and the browser resamples to whatever the device wants.
+// One output is kept and reused, because a browser allows only a handful; a closed one is replaced.
+let ctx = null;
+export function audio() {
+  if (ctx && ctx.state !== 'closed') return ctx;
+  try { ctx = new AudioContext({ sampleRate: 48000 }); }
+  catch (e) { ctx = new AudioContext(); }
+  return ctx;
+}
+
 // Start a piece with every control already set. Throws if the browser cannot play it.
 // audioContext: optional; one the page opened during a click, so the browser lets it sound.
 export async function start(piece, channels, audioContext) {
+  // made before anything is awaited, so it still counts as opened inside the click on PLAY
+  const own = { audioContext: audioContext || audio() };
   const mod = await modP;
   const text = await getSource(piece);
   const make = async opts => {
@@ -61,7 +76,6 @@ export async function start(piece, channels, audioContext) {
     await c.start();
     return c;
   };
-  const own = audioContext ? { audioContext } : {};
   try { cs = await make(own); }
   catch (e) { console.warn('Tide: retrying with ScriptProcessor', e); cs = await make({ ...own, useSPN: true }); }
 }
