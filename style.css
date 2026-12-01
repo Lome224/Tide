@@ -20,8 +20,27 @@ main{padding:0 28px 56px}
 
 /* the first screen: the two windows, centred, with room around them */
 .stage{min-height:100vh;display:grid;place-items:center;padding:48px 0}
-div#controller{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px;align-items:stretch;
-  width:min(1060px, 100%);background:none;font-size:12px}
+div#controller{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.1fr) minmax(0,0.85fr);gap:26px;align-items:stretch;
+  width:min(1320px, 100%);background:none;font-size:12px}
+/* the harmony window: the note sounding now, the note it starts from, and the two scales */
+#paneHarm .knob.still{display:flex;align-items:center;gap:.9em;margin:0}
+#paneHarm .knob.still .key{flex:none}
+#paneHarm [data-tab="harmony"]{display:flex;flex-direction:column;gap:1em;flex:1 1 auto}
+#controller #moreTabs[hidden]{display:none}   /* nothing to switch: all three windows are open */
+/* a little taller than in the tab it came from, but not stretched: the spare room in this
+   window is spread between the three blocks instead */
+#paneHarm [data-tab="harmony"]{justify-content:space-between}
+#paneHarm .keys{grid-template-rows:10.5em}
+/* the two scales are stacked: their names are long and this window is the narrow one */
+#paneHarm .trow{flex-direction:column;align-items:stretch;gap:.45em}
+#paneHarm .trow select{width:100%}
+#paneHarm .trow [aria-hidden="true"]{text-align:center;color:#8a8a8a}
+/* two windows side by side, the harmony under them, when there is not room for three */
+@media (max-width:1180px){
+  div#controller{grid-template-columns:minmax(0,1fr) minmax(0,1fr);width:min(1060px,100%)}
+  .pane.harm{grid-column:1 / -1}
+  #paneHarm [data-tab="harmony"]{flex-direction:row;flex-wrap:wrap;align-items:center;gap:1em 2em}
+}
 
 /* a window: a dark glass pane under a title bar, as on salomezhang.com */
 .pane{display:flex;flex-direction:column;border:1px solid var(--glass-edge);border-radius:10px;overflow:hidden;
@@ -42,7 +61,7 @@ div#controller #paneMain > .row .hs input{flex:1 1 auto;width:auto;min-width:3em
 /* The two windows keep one height while the music plays: every line that changes its words
    keeps its own space, so nothing below it moves. */
 .state{color:var(--dim);height:3em}
-div#controller .trow{height:5.6em;align-content:space-between;overflow:hidden}
+div#controller #paneMore .trow{height:5.6em;align-content:space-between;overflow:hidden}
 /* two lines, always: what is chosen above, NOTES and ALL below. The words are kept on one
    line and cut with an ellipsis rather than wrapping, which is what moved the window. */
 div#controller .tlabels{flex:1 1 100%;display:flex;gap:1.273em;align-items:center;min-width:0}
@@ -72,7 +91,7 @@ div#controller #lines{height:14em}
 #controller .extra{margin-top:auto;padding-top:1.2em;border-top:1px solid rgba(255,255,255,.12)}
 #controller .readmore{display:none}
 
-.about{width:min(1060px, 100%);margin:0 auto;color:var(--dim);border-top:1px solid var(--line);padding-top:22px;columns:2;column-gap:32px}
+.about{width:min(1320px, 100%);margin:0 auto;color:var(--dim);border-top:1px solid var(--line);padding-top:22px;columns:2;column-gap:32px}
 .about p{margin:0 0 10px;break-inside:avoid}
 .about b{color:var(--fg);font-weight:400}
 .about .gh{color:var(--fg);text-decoration:none;border-bottom:1px solid #555}
