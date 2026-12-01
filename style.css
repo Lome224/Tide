@@ -43,8 +43,11 @@ div#controller #paneMain > .row .hs input{flex:1 1 auto;width:auto;min-width:3em
    keeps its own space, so nothing below it moves. */
 .state{color:var(--dim);height:3em}
 div#controller .trow{height:5.6em;align-content:space-between;overflow:hidden}
-div#controller .trow .hs{flex:1 1 100%;min-width:0}            /* NOTES keeps its own line */
-div#controller .trow :is(#selTxt,.ends){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+/* two lines, always: what is chosen above, NOTES and ALL below. The words are kept on one
+   line and cut with an ellipsis rather than wrapping, which is what moved the window. */
+div#controller .tlabels{flex:1 1 100%;display:flex;gap:1.273em;align-items:center;min-width:0}
+div#controller .tlabels > *{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+div#controller .trow .hs{flex:1 1 auto;min-width:0}
 .state b{color:var(--fg);font-weight:400}
 .meter{display:inline-block;width:5em;height:2px;margin:0 .7em .25em 0;background:rgba(255,255,255,.2);border-radius:2px;overflow:hidden;vertical-align:middle}
 .meter i{display:block;height:100%;width:0;background:#fff;transition:width .1s}
