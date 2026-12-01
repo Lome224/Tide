@@ -55,7 +55,7 @@ window.Tide = {
   start: () => live.playing ? Promise.resolve() : start(),
   stop: () => live.playing ? stop() : Promise.resolve(),
   quiet: q => { live.quiet = !!q; sendVol(); },
-  unlock: () => { try { unlocked = unlocked || new AudioContext(); unlocked.resume(); } catch (e) { unlocked = null; } },
+  unlock: () => { try { unlocked = unlocked || engine.audio(); unlocked.resume(); } catch (e) { unlocked = null; } },
   loaded: false,   // true once Csound, the piece and its data have arrived
   controller: open => showController(open === undefined ? $('controller').hidden : open),
   isPlaying: () => live.playing };
@@ -76,6 +76,9 @@ async function tick() {
     let label = TEST_SECTIONS[0][1];
     for (const [s, l] of TEST_SECTIONS) if (t >= s) label = l;
     setStatus(`<b>${label}</b> · ${Math.floor(t)} s`);
+    // the meter moves during the test as well, so no sound is visible and not only inaudible
+    const lv = await engine.read(['level']);
+    if (lv && live.playing) $('meter').style.width = Math.min(100, lv[0] * 400) + '%';
     if (t > 51) { await stop(); setStatus('Test finished. Press PLAY to hear it again.'); }
     return;
   }
