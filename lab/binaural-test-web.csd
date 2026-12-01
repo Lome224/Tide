@@ -26,7 +26,7 @@ opcode VolOut, 0, aa
   ; the page sets "vol". Without it the channel reads 0 and the whole test is silent with no
   ; error, so anything that is not a usable level falls back, as Ctl does in csound/output.inc.
   kv = (kv > 0.001 ? kv : 0.35)
-  kv port kv, 0.25
+  kv port kv, 0.08
   aoL = aL*kv
   aoR = aR*kv
   outs aoL, aoR

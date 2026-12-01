@@ -30,7 +30,9 @@ endin
 ; ---------- master: reverb, volume, fade-in, soft limit ----------
 instr 99
   kvol Ctl "vol", 0.8
-  kvol port kvol, 0.25
+  ; 0.08 s is a half-time: the page sets "vol" to 0 and waits ~0.4 s (five of them, under a
+  ; hundredth left) before stopping Csound, so leaving a page fades instead of clicking.
+  kvol port kvol, 0.08
   ; a 2 s fade-in: soon enough to hear that it has begun, slow enough not to startle
   kfade linseg 0, 2, 1
   kbm Ctl "bin", 1
