@@ -76,9 +76,6 @@ async function tick() {
     let label = TEST_SECTIONS[0][1];
     for (const [s, l] of TEST_SECTIONS) if (t >= s) label = l;
     setStatus(`<b>${label}</b> · ${Math.floor(t)} s`);
-    // the meter moves during the test as well, so no sound is visible and not only inaudible
-    const lv = await engine.read(['level']);
-    if (lv && live.playing) $('meter').style.width = Math.min(100, lv[0] * 400) + '%';
     if (t > 51) { await stop(); setStatus('Test finished. Press PLAY to hear it again.'); }
     return;
   }
