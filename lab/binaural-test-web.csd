@@ -20,9 +20,6 @@ gSHL sprintf "hrtf-%d-left.dat", sr
 gSHR sprintf "hrtf-%d-right.dat", sr
 gaRoom init 0
 
-; the page reads "level" to move its meter, so a silent test is visible and not just inaudible
-gkLevel init 0
-
 opcode VolOut, 0, aa
   aL, aR xin
   kv chnget "vol"
@@ -32,16 +29,8 @@ opcode VolOut, 0, aa
   kv port kv, 0.25
   aoL = aL*kv
   aoR = aR*kv
-  krms rms aoL + aoR
-  gkLevel = gkLevel + krms
   outs aoL, aoR
 endop
-
-; one instrument publishes the sum, so the meter shows the whole output
-instr 99
-  chnset gkLevel, "level"
-  gkLevel = 0
-endin
 
 ; the test source: bright articulated ticks (energy above 4 kHz carries direction cues)
 opcode Ticks, a, i
@@ -106,7 +95,6 @@ endin
 </CsInstruments>
 <CsScore>
 i 98 0 50
-i 99 0 51
 i 1  0  12
 i 2 13  12 0
 i 2 26  12 1
