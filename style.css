@@ -39,7 +39,12 @@ div#controller .pane .body{flex:1 1 auto;gap:16px;padding:20px 22px 22px}
 #paneMain > .row .hs{flex:1 1 auto;min-width:0}
 div#controller #paneMain > .row .hs input{flex:1 1 auto;width:auto;min-width:3em}
 .hs output{width:3.2em;color:var(--dim)}
-.state{color:var(--dim);min-height:1.5em}
+/* The two windows keep one height while the music plays: every line that changes its words
+   keeps its own space, so nothing below it moves. */
+.state{color:var(--dim);height:3em}
+div#controller .trow{height:5.6em;align-content:space-between;overflow:hidden}
+div#controller .trow .hs{flex:1 1 100%;min-width:0}            /* NOTES keeps its own line */
+div#controller .trow :is(#selTxt,.ends){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .state b{color:var(--fg);font-weight:400}
 .meter{display:inline-block;width:5em;height:2px;margin:0 .7em .25em 0;background:rgba(255,255,255,.2);border-radius:2px;overflow:hidden;vertical-align:middle}
 .meter i{display:block;height:100%;width:0;background:#fff;transition:width .1s}

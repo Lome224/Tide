@@ -143,10 +143,14 @@ function selectVoice(v, add) {
 // what the page shows about the chosen voices
 function showEditor() {
   const v = state.divVoice;
-  put('selTxt', chosen.size === VOICES.length ? 'ALL VOICES' : [...chosen].sort().map(x => voiceNames[x]).join(' + '));
+  // short, always: more than two voices are counted, not listed, so this line never wraps
+  // and the window keeps one height (see style.css)
+  put('selTxt', chosen.size === VOICES.length ? 'ALL VOICES'
+    : chosen.size > 2 ? `${chosen.size} VOICES`
+      : [...chosen].sort().map(x => voiceNames[x]).join(' + '));
   const same = f => [...chosen].every(x => JSON.stringify(f(x)) === JSON.stringify(f(v)));
   put('mixTxt', same(x => [state.act[x], state.divs[x], state.waits[x]]) ? '' : 'mixed');
-  put('phraseTxt', (chosen.size === 1 ? VOICES[v][2] + ' · ' : '') + `phrase ${Math.round(13 + 2.4 * state.drift * v)} beats`);   // the same sum as in csound/machines.inc
+  put('phraseTxt', `phrase ${Math.round(13 + 2.4 * state.drift * v)} beats`);   // the same sum as in csound/machines.inc
   $('notes').value = state.act[v];
 }
 $('notes').addEventListener('input', e => {
