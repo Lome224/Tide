@@ -72,11 +72,11 @@ div#controller .trow .hs{flex:1 1 auto;min-width:0}
 .meter i{display:block;height:100%;width:0;background:#fff;transition:width .1s}
 
 /* glass buttons; the one that is on glows amber, as on the site */
-div#controller .body :is(#play, #bin, #pTest, #selAll), div#controller #moreTabs button{
+div#controller .body :is(#play, #bin, #pTest), div#controller #moreTabs button{
   background:var(--glass);border:1px solid var(--glass-edge);border-radius:10px;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.35);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.9);
   transition:background .25s, border-color .25s, box-shadow .25s, color .25s}
-div#controller .body :is(#play, #bin, #pTest, #selAll):hover, div#controller #moreTabs button:hover,
+div#controller .body :is(#play, #bin, #pTest):hover, div#controller #moreTabs button:hover,
 div#controller .body :is(#bin, #pTest)[aria-pressed="true"], div#controller #moreTabs button[aria-pressed="true"],
 div#controller .body #presets button[aria-pressed="true"]{
   background:var(--glow);border-color:var(--glow-edge);color:#fff6dc;

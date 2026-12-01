@@ -163,10 +163,6 @@ $('notes').addEventListener('input', e => {
   chosen.forEach(v => { state.act[v] = +e.target.value; engine.send('act' + v, state.act[v]); });
   showVoices(); showPending(); save();
 });
-$('selAll').addEventListener('click', () => {
-  VOICES.forEach((_, v) => chosen.add(v));
-  state.divVoice = 0; showRhythm(); save();
-});
 function showRhythm() {
   showPending(); showEditor();
   $('divLab').dataset.tip = '8 beats, played twice in each phrase, left to right. ' + DIV_HINT[state.divVoice];
