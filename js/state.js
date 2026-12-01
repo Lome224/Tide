@@ -1,6 +1,6 @@
 // Tide: what the controls are set to, kept between visits, and how it is sent to Csound.
 
-import { DEFAULTS, VOICES, PHONE } from './config.js';
+import { DEFAULTS, VOICES, PHONE, PRESETS, WAIT0 } from './config.js';
 
 const KEY = 'tideState11';
 
@@ -14,6 +14,21 @@ try {
   if (document.documentElement.hasAttribute('data-tide-embed')) { if ('vol' in kept) state.vol = kept.vol; if ('bin' in kept) state.bin = kept.bin; }
   else Object.assign(state, kept);
 } catch (e) {}
+// A page may name a sound in its address: ?preset=bare on Tide's page or on a site showing it.
+// Nothing is kept, so a visit without it opens as before. Useful for a recording, or a link
+// that should open on one sound.
+try {
+  const want = new URLSearchParams(location.search).get('preset');
+  const i = want ? PRESETS.findIndex(p => p.name.toLowerCase() === want.toLowerCase()) : -1;
+  if (i >= 0) {
+    const p = PRESETS[i];
+    Object.assign(state, { preset: i, colA: p.pair[0], colB: p.pair[1], room: p.room,
+      on: p.on.map((x, v) => PHONE && v >= 5 ? 0 : x),
+      act: VOICES.map(() => p.act),
+      waits: WAIT0.map(row => row.map(x => x >= 0.95 ? x : Math.min(0.9, x + p.slower))) });
+  }
+} catch (e) {}
+
 export function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
 
 // What is happening now (not saved). quiet: a host page has asked for silence. lite: the light
