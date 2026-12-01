@@ -25,6 +25,12 @@ else if ($('paneMain')) {
   $('paneMore').prepend(more); more.hidden = false;
   $('paneMain').append(...parts.children);
   $('moreBtn').hidden = true;
+  // a third window for the harmony, with the note sounding now at the top of it. Nothing is
+  // then behind a tab: the whole controller is on screen at once.
+  if ($('paneHarm')) {
+    $('paneHarm').append($('keyBox').closest('.knob'), more.querySelector('[data-tab="harmony"]'));
+    $('moreTabs').hidden = true;
+  }
 }
 export const put = (id, text) => { if ($(id)) $(id).textContent = text; };   // for parts not every page has
 const voiceNames = VOICES.map(v => v[0]);
