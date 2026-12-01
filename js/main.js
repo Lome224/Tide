@@ -34,8 +34,15 @@ async function start() {
   $('play').disabled = false;
 }
 
+// 0.25 s is the portamento the master volume follows in csound/output.inc (and the binaural
+// test's own VolOut), so asking for silence and waiting a little longer is a short fade.
+const FADE = 320;
+
 async function stop() {
-  clearInterval(timer); timer = null; live.playing = false;
+  clearInterval(timer); timer = null;
+  // fall away before Csound is torn down: stopping it mid-waveform is a click
+  if (live.playing) { engine.send('vol', 0); await new Promise(r => setTimeout(r, FADE)); }
+  live.playing = false;
   $('play').textContent = 'PLAY'; $('meter').style.width = '0'; $('now').textContent = ''; said.until = 0;
   showHome(); drawLines(0); showKeys(-1, -1);
   for (const k in pending) pending[k].clear();
