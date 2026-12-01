@@ -34,9 +34,9 @@ async function start() {
   $('play').disabled = false;
 }
 
-// 0.25 s is the portamento the master volume follows in csound/output.inc (and the binaural
-// test's own VolOut), so asking for silence and waiting a little longer is a short fade.
-const FADE = 320;
+// The master follows "vol" with a 0.08 s half-time (csound/output.inc), so 0.4 s of silence
+// asked for before Csound is stopped leaves under a hundredth of the level: a fade, not a cut.
+const FADE = 400;
 
 async function stop() {
   clearInterval(timer); timer = null;
