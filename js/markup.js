@@ -20,7 +20,6 @@ export const CONTROLLER = `
     <div class="trow">
       <div class="tlabels"><b id="selTxt"></b><span class="ends" id="pendTxt"></span><span class="ends" id="mixTxt" title="The chosen voices have different settings. The rows show the first one; a change is written to all of them."></span><span class="ends" id="phraseTxt" title="How long this voice plays before it rests. The DRIFT knob changes it."></span></div>
       <label class="hs" for="notes" title="How many notes the chosen voices play in a phrase. The DENSITY knob sets this for all seven.">NOTES <input type="range" id="notes" min="0" max="1" step="0.01"></label>
-      <button class="push" id="selAll" type="button" title="Choose every voice. Shift-click lines to choose some.">ALL</button>
     </div>
     <div class="pair">
       <div><div class="lab" id="divLab">RHYTHM</div><div class="ms short" id="msDiv" role="group" aria-label="Notes in each beat"></div></div>
