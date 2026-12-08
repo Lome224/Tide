@@ -2,6 +2,8 @@
 
 A generative soundscape, synthesised live in the browser with Csound. Listen at **https://tide.salomezhang.com**.
 
+The [EEG version](https://tide-brain-wave.netlify.app/) was developed by Pedro Sodre and Dr. Richard Boulanger. It uses a Muse S Athena headband to control the soundscape.
+
 Tide is seven voices, each with its own cycle: a phrase, a rest, and again. The cycles are slightly different lengths, so the voices start together, drift apart, and now and then gather in a shared silence before starting again in a new key.
 
 The harmony alternates between two scales, changing only in a shared silence. You choose the two from ten: the Dorian, Phrygian and Lydian modes, the whole-tone and octatonic scales, the Chinese pentatonic modes gong 宫, yu 羽 and jue 角, and the Japanese iwato 岩戸 and hirajoshi 平調子. In the octatonic scale the chords are polychords (a major triad set over a root and fifth a tritone or a sixth away) moved as a constant structure, down a minor third each time. In every scale, home moves from note to note, the bass holds a pedal, and phrases end unresolved.
