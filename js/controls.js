@@ -1,7 +1,7 @@
 // Tide: the controls. Writes the controller into the page and connects every control to the
 // state and the sound engine. Playing, pausing and the running display are in main.js.
 
-import { PHONE, VOICES, NOTES, COLOURS, SCALES, COLOUR_MENU, PRESETS, WAIT0, DIV_HINT } from './config.js';
+import { PHONE, VOICES, NOTES, COLOURS, SCALES, COLOUR_MENU, PRESETS, WAIT0, DIV_HINT, ORCHESTRAS } from './config.js';
 import { state, save, gather, tonicOffset, allChannels, live } from './state.js';
 import * as engine from './engine.js';
 import { multislider, tabs } from './multislider.js';
@@ -78,10 +78,14 @@ function applyPreset(i) {
     act: VOICES.map(() => p.act),
     // every rest longer by `slower`; a WAIT bar stays a WAIT bar
     waits: WAIT0.map(row => row.map(x => x >= 0.95 ? x : Math.min(0.9, x + p.slower))) });
+  sendAll(pairChanged);
+}
+// after many settings changed at once: send them all, and show them
+function sendAll(harmonyChanged) {
   VOICES.forEach((_, v) => pending.wait.add(v));
   const ch = allChannels();
   for (const k in ch) if (k !== 'gather' && k !== 'vol') engine.send(k, ch[k]);
-  if (pairChanged) askGather();
+  if (harmonyChanged) askGather();
   showAll(); save();
 }
 const drawPresets = tabs($('presets'), PRESETS.map(p => p.name), () => state.preset, applyPreset);
@@ -173,8 +177,41 @@ const drawWait = multislider($('msWait'), { arr: () => state.waits[state.divVoic
   pend: () => isPending('wait', state.divVoice),
   onChange: (i, x) => { chosen.forEach(v => { state.waits[v][i] = x; engine.send(`wait${v}_${i}`, x); pending.wait.add(v); }); showPending(); save(); } });
 
+/* ---------- Tide's own page: the orchestration, and sounds of your own ---------- */
+if ($('orch')) {
+  ORCHESTRAS.forEach((name, i) => $('orch').add(new Option(name, i)));
+  $('orch').addEventListener('change', e => { state.orch = +e.target.value; engine.send('orch', state.orch); save(); });
+}
+// SAVE keeps the page as it is (all but volume and binaural) as a numbered sound of your own
+const MINE = 'tideMine';
+let mine = [];
+try { mine = JSON.parse(localStorage.getItem(MINE)) || []; } catch (e) {}
+function drawMine() {
+  $('mine').replaceChildren(...mine.map((kept, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = i + 1; b.dataset.tip = 'A sound of your own. Shift-click removes it.';
+    b.addEventListener('click', e => {
+      if (e.shiftKey) { mine.splice(i, 1); localStorage.setItem(MINE, JSON.stringify(mine)); return drawMine(); }
+      const harmony = [state.colA, state.colB, state.tonic].join();
+      Object.assign(state, structuredClone(kept), { vol: state.vol, bin: state.bin, preset: -1 });
+      chosen.clear(); chosen.add(state.divVoice);
+      sendAll(harmony !== [state.colA, state.colB, state.tonic].join());
+    });
+    return b;
+  }));
+}
+if ($('mine')) {
+  $('saveMine').addEventListener('click', () => {
+    mine = [...mine, structuredClone(state)].slice(-8);
+    try { localStorage.setItem(MINE, JSON.stringify(mine)); } catch (e) {}
+    drawMine();
+  });
+  drawMine();
+}
+
 function showAll() {
   showVol(); showBin(); showVoices(); drawPresets(); showRhythm(); showHome();
+  if ($('orch')) $('orch').value = state.orch || 0;
   $('room').value = state.room; $('drift').value = state.drift; $('tonic').value = state.tonic; $('colA').value = state.colA; $('colB').value = state.colB;
 }
 showAll();

@@ -1,4 +1,16 @@
-; Tide, part 7 of 9: the pitched voices (chords, bass, counter)
+; Tide, part 7 of 9: the pitched voices (chords, bass, counter) and the played voice
+
+; levels of the alternatives, set by measurement so each sits where the model it replaces does
+#define CH_SIN #3#
+#define CH_FM #1.75#
+#define BS_SIN #0.7#
+#define BS_FM #0.74#
+#define CN_SIN #0.8#
+#define CN_FM #1#
+#define PLAYED #1#
+
+; Three orchestrations of the pitched voices (channel "orch", read at each note, so a change
+; is heard from the next note): 0 the physical models, 1 sine waves, 2 FM.
 
 ; ---------- chords: slow sine chord tones that swell and fade (scheduled by phrases) ----------
 instr 4
@@ -28,8 +40,17 @@ instr 4
   awn noise 1, 0
   ifc = 1/(1/ifreq - 3.2/sr)
   ifc2 = 1/(0.5/ifreq - 3.2/sr)
-  a1 wguide1 awn, ifc*(1+kdrift), 2000 + 1400*ktone, 0.99
-  a3 wguide1 awn, ifc2, 2600, 0.985
+  iorch CtlI "orch", 0
+  if iorch == 1 then
+    a1 poscil $CH_SIN, ifreq*(1+kdrift)
+    a3 poscil $CH_SIN, ifreq*2
+  elseif iorch == 2 then
+    a1 foscili $CH_FM, ifreq*(1+kdrift), 1, 2, 0.6 + ktone, giSine
+    a3 = 0
+  else
+    a1 wguide1 awn, ifc*(1+kdrift), 2000 + 1400*ktone, 0.99
+    a3 wguide1 awn, ifc2, 2600, 0.985
+  endif
   a1 dcblock2 a1
   a3 dcblock2 a3
   kbin Ctl "bin", 1
@@ -48,7 +69,17 @@ instr 7
   ifreq = cpsmidinn(p4)
   irel = (p3*0.4 < 1.8 ? p3*0.4 : 1.8)
   ; a waveguide string plucked near its end and heard from a third of the way along
-  apl wgpluck2 0.85, 1, ifreq, 0.33, 0.6
+  iorch CtlI "orch", 0
+  if iorch == 1 then
+    a1 poscil $BS_SIN, ifreq
+    a2 poscil $BS_SIN*0.3, ifreq*2
+    apl = a1 + a2
+  elseif iorch == 2 then
+    kndx expseg 2.5, p3, 0.3
+    apl foscili $BS_FM, ifreq, 1, 1, kndx, giSine
+  else
+    apl wgpluck2 0.85, 1, ifreq, 0.33, 0.6
+  endif
   apl butlp apl, ifreq*7
   ; the model rings almost for ever: let it die away over the note
   aenv expseg 1, p3, 0.15
@@ -69,11 +100,37 @@ instr 9
   irel = (p3*0.45 < 1.5 ? p3*0.45 : 1.5)
   aenv linseg 0, iatt, 1, p3-iatt-irel, 0.8, irel, 0
   ; a waveguide model of a bowed string, with a slow gentle vibrato
-  abow wgbow 1, ifreq, 3, 0.127236, 4.6, 0.004, giSine, 30
+  iorch CtlI "orch", 0
+  if iorch == 1 then
+    kvib poscil 0.004, 4.6
+    a1 poscil $CN_SIN, ifreq*(1+kvib)
+    a2 poscil $CN_SIN*0.25, ifreq*2*(1+kvib)
+    abow = a1 + a2
+  elseif iorch == 2 then
+    kvib poscil 0.004, 4.6
+    abow foscili $CN_FM, ifreq*(1+kvib), 1, 1, 1.4, giSine
+  else
+    abow wgbow 1, ifreq, 3, 0.127236, 4.6, 0.004, giSine, 30
+  endif
   ; kept dark and a little distant
   abow butlp abow, ifreq*2.5
   abow dcblock2 abow
   kvg VGain 0
   asig = abow*aenv*p5*kvg*1.1
   Place asig, gkCntAz, 0, 0.5 + 0.4*sin(gkCntAz*$M_PI/180), 0.55, 0.6, 0.9, 1, 1.4
+endin
+
+; ---------- played: one note from a keyboard, in front of you ----------
+; The page sends a held note (p3 < 0) for a MIDI key or a typing key, and ends it on release.
+; In Csound on its own, a MIDI keyboard plays it (massign in tide.csd).
+; p4 = MIDI note, p5 = velocity (0 to 127)
+instr 30
+  midinoteonkey p4, p5
+  ifreq = cpsmidinn(p4)
+  iamp = (p5/127)^1.5
+  aenv linsegr 0, 0.01, 1, 0.5, 0.45, 1.5, 0
+  kbright expseg 3, 0.6, 0.6, 1, 0.6
+  asig foscili iamp, ifreq, 1, 1, kbright, giSine
+  asig butlp asig, ifreq*6
+  Place asig*aenv*$PLAYED, 0, 10, 0.5, 0.6, 0.4, 0.7, 1, 1.3
 endin

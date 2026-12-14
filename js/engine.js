@@ -27,6 +27,9 @@ export function getSource(piece) {
   })();
 }
 
+// a piece given as text (a .csd opened from the listener's computer) instead of fetched
+export function setSource(piece, text) { sources[piece] = Promise.resolve(text); }
+
 const hrtf = {};
 function getHrtf(rate) {
   return hrtf[rate] ??= Promise.all(['left', 'right'].map(ear => {
@@ -67,10 +70,13 @@ export async function start(piece, channels, audioContext) {
   const text = await getSource(piece);
   const make = async opts => {
     const c = await mod.Csound(opts);
+    // an opened file may play from MIDI: this lets the page's keyboard reach it
+    if (piece === 'file') await c.setOption('-M0');
     if (await c.compileCsdText(text) !== 0) throw new Error('compile failed');
     const rate = Math.round(await c.getSr());
-    if (!RATES.includes(rate)) throw new Error('no HRTF data for ' + rate + ' Hz');
-    for (const [f, data] of await getHrtf(rate)) await c.fs.writeFile(f, data);
+    // an opened file may not be binaural at all, so for it the data is given only if there is any
+    if (RATES.includes(rate)) for (const [f, data] of await getHrtf(rate)) await c.fs.writeFile(f, data);
+    else if (piece !== 'file') throw new Error('no HRTF data for ' + rate + ' Hz');
     for (const k in channels) await c.setControlChannel(k, channels[k]);
     await c.setControlChannel('ui', 1);  // from now on the piece follows the page's controls
     await c.start();
@@ -87,6 +93,13 @@ export async function stop() {
 
 // set one control; ignored when nothing is playing
 export function send(name, value) { if (cs) cs.setControlChannel(name, value).catch(() => {}); }
+
+// the node Csound sounds through, for the meters and for recording; null if nothing is playing
+export async function node() { try { return cs ? await cs.getNode() : null; } catch (e) { return null; } }
+
+// a line of score, such as a note; and a MIDI message, for a piece that listens to MIDI itself
+export function event(text) { if (cs) Promise.resolve(cs.inputMessage(text)).catch(() => {}); }
+export function midi(status, a, b) { if (cs) Promise.resolve(cs.midiMessage(status, a, b)).catch(() => {}); }
 
 // read several values back from the piece; null if it stopped meanwhile
 export async function read(names) {

@@ -9,6 +9,9 @@ nchnls = 2
 0dbfs = 1
 seed 0
 
+; a MIDI keyboard plays the played voice (instr 30), and nothing else
+massign 0, 30
+
 ; a sine wave: the vibrato shape the physical models ask for
 giSine ftgen 0, 0, 8192, 10, 1
 

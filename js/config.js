@@ -42,7 +42,10 @@ export const PRESETS = [
   { name: 'BARE',  pair: [6, 9], room: 0.35, act: 0.5,  slower: 0,   on: [1, 1, 0, 1, 0, 0, 0], title: 'Yu and Hirajoshi, on bowed string, plucked bass and porcelain drops only' },
   { name: 'WATER', pair: [5, 0], room: 0.6,  act: 0.5,  slower: 0,   on: [0, 0, 0, 1, 1, 1, 1], title: 'Lydian and whole-tone on drops, waves, shimmer and flyer; no pitched voices' }];
 
-export const DEFAULTS = { vol: 0.35, bin: 1, room: 0.5, drift: 0.5, tonic: 2, colA: 1, colB: 0, preset: 0,
+// the three orchestrations of the pitched voices, in the order csound/voices-pitched.inc numbers them
+export const ORCHESTRAS = ['PHYSICAL MODELS', 'SINE WAVES', 'FM'];
+
+export const DEFAULTS = { vol: 0.35, bin: 1, room: 0.5, drift: 0.5, tonic: 2, colA: 1, colB: 0, preset: 0, orch: 0,
   on: VOICES.map(() => 1), act: VOICES.map(() => 0.5), lvl: VOICES.map(() => 0.5),
   divs: DIV0.map(r => r.slice()), waits: WAIT0.map(r => r.slice()), divVoice: 0 };
 

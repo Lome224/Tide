@@ -53,6 +53,18 @@ div#controller{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.1fr
 div#controller .pane .body{flex:1 1 auto;gap:16px;padding:20px 22px 22px}
 
 .row{display:flex;gap:1em;align-items:center;flex-wrap:wrap}
+/* the studio, at the foot of the first window: meters and spectrogram, then two rows of tools */
+.studio{order:9;margin-top:auto;display:flex;flex-direction:column;gap:.9em;padding-top:1.1em;border-top:1px solid rgba(255,255,255,.12)}
+#scope{display:block;width:100%;height:5.5em;background:#000;border:1px solid #222;border-radius:6px}
+.studio .row{gap:.6em}
+.studio p{margin:0}
+.studio a{color:inherit}
+#rec{min-width:7.5em}                              /* REC, or STOP and the time: one size */
+#rec[aria-pressed="true"]{background:#ffd98a;border-color:#ffd98a}
+.studio .mine{display:flex;gap:2px}
+div#controller .studio .mine button{padding:.455em .7em}
+.studio .row > .ends{margin-left:auto;cursor:help}
+
 /* play, volume and binaural stay on one line: the volume slider takes what is left */
 #paneMain > .row{flex-wrap:nowrap}
 #paneMain > .row .hs{flex:1 1 auto;min-width:0}

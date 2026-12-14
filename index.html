@@ -20,7 +20,7 @@
   <div class="stage">
     <div id="controller">
       <section class="pane" aria-labelledby="tMain">
-        <h1 class="bar" id="tMain">Tide</h1>
+        <h1 class="bar" id="tMain">Tide · made with Csound</h1>
         <div class="body" id="paneMain">
           <div class="row">
             <button id="play" type="button">PLAY</button>
@@ -30,6 +30,26 @@
           </div>
           <div class="state">
             <span class="meter" aria-hidden="true"><i id="meter"></i></span><span id="status">Headphones recommended.</span> <span id="now"></span>
+          </div>
+          <!-- the studio: what is heard (levels, spectrogram), recording, a .csd of your own,
+               MIDI, the orchestration, and sounds you have saved. Shown at the foot of this window. -->
+          <div class="studio">
+            <div class="lab">LEVEL · SPECTROGRAM <span class="ends">(press PLAY)</span></div>
+            <canvas id="scope" role="img" aria-label="Output level, left and right, and a spectrogram of the sound" title="Level, left and right, and a spectrogram: low notes at the bottom (40 Hz), high at the top (16 kHz)."></canvas>
+            <div class="row">
+              <button id="rec" type="button" aria-pressed="false" title="Record what you hear to a WAV file. Press again to stop; the file is saved to your downloads. Key: R">REC</button>
+              <button id="openCsd" type="button" title="Open a Csound file (.csd) from your computer and play it here. Key: O">OPEN CSD</button>
+              <button id="midiBtn" type="button" aria-pressed="false" title="Use a MIDI keyboard. Its keys play a voice in front of you; a program change chooses a sound. Key: M">MIDI</button>
+              <button id="learn" type="button" aria-pressed="false" title="Give a slider to a MIDI knob: press LEARN, move the slider or knob on this page, then move the knob on your controller. Shift-click forgets them all. Key: L">LEARN</button>
+            </div>
+            <div class="row">
+              <select id="orch" aria-label="Orchestration" title="The instruments that play the counter, bass and chords. A change is heard from each voice's next note."></select>
+              <button id="saveMine" type="button" title="Keep the page as it is now as a sound of your own.">SAVE</button>
+              <span class="mine" id="mine" role="group" aria-label="Your own sounds"></span>
+              <span class="ends" title="SPACE play or pause · 1 to 5 the five sounds · B binaural · R record · O open a .csd · M MIDI · L learn · A W S E D F T G Y H U J K play notes · Z and X change octave">KEYS ?</span>
+            </div>
+            <p class="ends">Synthesised live by <a href="https://csound.com" target="_blank" rel="noopener">Csound</a> 6.18.</p>
+            <input type="file" id="csdFile" accept=".csd" hidden>
           </div>
         </div>
       </section>
@@ -49,7 +69,7 @@
   </div>
 
   <section class="about">
-    <p><b>Tide</b> is seven voices, each with its own cycle: a phrase, a rest, and again. The cycles
+    <p><b>Tide</b> is written in <a class="gh" href="https://csound.com" target="_blank" rel="noopener">Csound</a>, which synthesises every sound live in this page. It is seven voices, each with its own cycle: a phrase, a rest, and again. The cycles
       are slightly different lengths, so the voices start together, drift apart, and now and then
       gather in a shared silence before starting again in a new key.</p>
     <p>The harmony alternates between two scales, changing only in a shared silence. You choose the two from ten: the Dorian, Phrygian and Lydian modes, the whole-tone and octatonic scales, the Chinese pentatonic modes gong 宫, yu 羽 and jue 角, and the Japanese iwato 岩戸 and hirajoshi 平調子. In the octatonic scale the chords are polychords (a major triad set over a root and fifth a tritone or a sixth away) moved as a constant structure, down a minor third each time. In every scale, home moves from note to note, the bass holds a pedal, and phrases end unresolved.</p>
