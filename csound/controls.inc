@@ -21,6 +21,8 @@ endop
 
 ; a voice's gain: on/off switch x level slider. The slider is the voice's volume:
 ; 0.5 = as designed (0 dB), 1 = four times louder (+12 dB), 0 = silent
+; The textures (voices 3 to 6) also follow gkHush, which falls to 0 in the shared silence.
+gkHush init 1
 opcode VGain, k, i
   iv xin
   Son sprintf "on%d", iv
@@ -28,6 +30,7 @@ opcode VGain, k, i
   kon Ctl Son, 1
   klv Ctl Slv, 0.5
   kg port kon*klv*klv*4, 0.3
+  kg = (iv > 2 ? kg*gkHush : kg)
   xout kg
 endop
 

@@ -109,14 +109,14 @@ async function tick() {
   // a new section answers a root or harmony change
   if (gather.section < 0) gather.section = section;
   const turned = section !== gather.section;
-  if (turned) { gather.section = section; gather.waiting = false; }
+  if (turned) { gather.section = section; gather.waiting = false; said.until = 0; }
 
   const colourName = COLOURS[Math.round(colour)] || '', note = NOTES[(((Math.round(tonic) + 2) % 12) + 12) % 12];
   put('keyBox', note); drawLines(bits);
   showKeys((((Math.round(tonic) + 2) % 12) + 12) % 12, Math.round(colour));
   const key = `<b>${colourName}</b> on <b>${note}</b>`;
   // A passing message stays on screen for at least STAY, so that it can be read.
-  if (gather.waiting) say('changing: voices restart', true);
+  if (gather.waiting) say('changing: after this phrase', true);
   // said only when the piece reports a new section. The three pitched voices are often all
   // between phrases without waiting, and nothing changes then.
   else if (turned) say('shared silence: the scale changes');

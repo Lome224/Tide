@@ -1,5 +1,8 @@
 ; Tide, part 5 of 9: the conductor and the machines that give each voice its phrases
 
+; how long the shared silence is held before the colour changes, in seconds
+#define HOLD #3.5#
+
 ; ---------- conductor: space, and the change of colour ----------
 instr 1
   giLite CtlI "lite", 0
@@ -9,31 +12,34 @@ instr 1
   ; the counter-voice moves slowly behind you and to the side
   kca oscili 70, 1/53
   gkCntAz = 180 + kca
-  ; the page has changed the root or the colours: gather at once. Every voice that is not
-  ; already waiting is retired (its number in giGen moves on, so its phrase stops sounding
-  ; new notes and anything it had planned is ignored) and put to wait. The shared silence
-  ; then comes within a few seconds.
+  ; a change of root or scale has been asked for. Nobody is cut off: each pitched voice
+  ; plays its phrase to the end, and then waits instead of resting (its number in giGen
+  ; moves on, so the phrase it had planned next is ignored). The textures play on.
   kreq chnget "gather"
   kdone table 7, giGen
-  kasked init -1
-  if kreq != kdone && kreq != kasked then
-    kasked = kreq
-    kv = 0
-    while kv < 7 do
-      if gkWait[kv] == 0 then
-        kg table kv, giGen
-        tablew kg + 1, kv, giGen
-        event "i", 11, 0, 36000, kv, kg + 1
-      endif
-      kv = kv + 1
-    od
-  endif
-  ; when counter, bass and chords have all been waiting for a second, the piece
-  ; is at its structural pause: change colour (instr 11 then restarts everyone).
-  ; The colour changes at no other time.
+  kput[] init 3
+  kv = 0
+  while kv < 3 do
+    if kreq == kdone then
+      kput[kv] = 0
+    elseif kput[kv] == 0 && gkWait[kv] == 0 && gkRun[kv] == 0 then
+      kg table kv, giGen
+      tablew kg + 1, kv, giGen
+      event "i", 11, 0, 36000, kv, kg + 1
+      kput[kv] = 1
+    endif
+    kv = kv + 1
+  od
+  ; the shared silence: when counter, bass and chords are all waiting, the textures fade.
+  ; After $HOLD seconds the colour changes (it does at no other time), and 1.5 s later
+  ; instr 11 has started the voices again and the textures come back.
   kwt init 0
-  kwt = (gkWait[0] + gkWait[1] + gkWait[2] > 2.5 ? kwt + 1/kr : 0)
-  if kwt > 1 then
+  kback init 0
+  kall = (gkWait[0] + gkWait[1] + gkWait[2] > 2.5 ? 1 : 0)
+  kwt = (kall == 1 ? kwt + 1/kr : 0)
+  kback = (kall == 1 ? 1.5 : kback - 1/kr)
+  gkHush port (kback > 0 ? 0 : 1), 0.35, 1
+  if kwt > $HOLD then
     event "i", 12, 0, 0.1
     kwt = 0
   endif
